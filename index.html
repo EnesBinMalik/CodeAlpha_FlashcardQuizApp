@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CodeAlpha Flashcard Quiz App — Enes Öztürk</title>
+    <meta
+      name="description"
+      content="A two-sided 3D flashcard study and quiz application with full deck CRUD, quiz mode, recall tracking, keyboard shortcuts, light/dark themes and versioned local storage."
+    />
+    <meta name="author" content="Enes Öztürk" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#020617" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CodeAlpha Flashcard Quiz App — Enes Öztürk" />
+    <meta
+      property="og:description"
+      content="Two-sided 3D flashcards, quiz mode with recall tracking, deck CRUD, JSON portability and offline-first local storage."
+    />
+    <meta property="og:locale" content="tr_TR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <script>
+      // Apply the saved theme before first paint to avoid a flash of the wrong palette.
+      (function () {
+        try {
+          var saved = localStorage.getItem('codealpha_flashcards_theme_v1');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (error) {
+          /* Storage can be unavailable in private mode — fall back to light. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#study-stage">Skip to the study stage</a>
+
+    <div class="page">
+      <header class="site-header">
+        <div class="shell header-inner">
+          <a class="brand" href="#top" data-action="go-study">
+            <span class="brand__mark" aria-hidden="true">CA</span>
+            <span class="brand__text">CodeAlpha <em>Flashcards</em></span>
+          </a>
+
+          <nav class="primary-nav" aria-label="Primary">
+            <button type="button" class="nav-link" id="nav-study" data-action="go-study">
+              Study Stage
+            </button>
+            <button type="button" class="nav-link" id="nav-library" data-action="go-library">
+              Card Index
+            </button>
+            <button type="button" class="nav-link" data-action="import-json">Import JSON</button>
+            <button type="button" class="nav-link" data-action="export-json">Export JSON</button>
+          </nav>
+
+          <div class="header-actions">
+            <button type="button" class="btn btn--primary" id="add-card-btn" data-action="add-card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+              <span>Add Card</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="file-input"
+            class="visually-hidden"
+            accept="application/json,.json"
+            aria-label="Import a flashcard deck from a JSON file"
+          />
+        </div>
+      </header>
+
+      <main class="page__main" id="top">
+        <div class="shell">
+          <div class="page-head">
+            <div class="page-head__intro">
+              <p class="eyebrow-tag">CodeAlpha · App Development Task 1</p>
+              <h1 class="page-title">Interactive Flashcard Study Deck</h1>
+              <p class="page-lede">
+                Review technical concepts with two-sided 3D flashcards, grade your own recall, and
+                curate the deck in place — every change persists locally in your browser.
+              </p>
+            </div>
+
+            <div class="toolbar" role="group" aria-label="Session controls">
+              <div class="segmented" role="group" aria-label="Study mode">
+                <button
+                  type="button"
+                  class="segmented__btn"
+                  id="mode-study"
+                  data-action="mode-study"
+                  aria-pressed="true"
+                >
+                  Study All
+                </button>
+                <button
+                  type="button"
+                  class="segmented__btn"
+                  id="mode-quiz"
+                  data-action="mode-quiz"
+                  aria-pressed="false"
+                >
+                  Quiz Mode
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                id="shuffle-btn"
+                data-action="shuffle"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.8-1.1 2-1.7 3.3-1.7H22" />
+                  <path d="m18 2 4 4-4 4" />
+                  <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                  <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                  <path d="m18 14 4 4-4 4" />
+                </svg>
+                <span>Shuffle</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                id="theme-toggle"
+                data-action="toggle-theme"
+                aria-label="Switch to dark theme"
+              >
+                <span id="theme-icon" aria-hidden="true"></span>
+                <span id="theme-label">Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="chips" id="category-chips" role="group" aria-label="Filter by category">
+              <!-- Rendered by js/app.js -->
+            </div>
+
+            <div class="filters__controls">
+              <button
+                type="button"
+                class="filter-toggle"
+                id="quiz-filter"
+                data-action="toggle-quiz-filter"
+                aria-pressed="false"
+                hidden
+              >
+                Filter Unmastered
+              </button>
+
+              <label class="visually-hidden" for="difficulty-filter">Filter by difficulty</label>
+              <select class="select" id="difficulty-filter">
+                <option value="All">All Difficulties</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+
+              <div class="search">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <label class="visually-hidden" for="search-input">Search flashcards</label>
+                <input
+                  class="input"
+                  type="search"
+                  id="search-input"
+                  placeholder="Search questions or answers…"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="mobile-io">
+            <button type="button" class="btn btn--outline btn--block" data-action="import-json">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 8 5-5 5 5" />
+                <path d="M12 3v12" />
+              </svg>
+              <span>Import</span>
+            </button>
+            <button type="button" class="btn btn--outline btn--block" data-action="export-json">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M12 15V3" />
+              </svg>
+              <span>Export</span>
+            </button>
+          </div>
+
+          <div id="notice-region" role="status" aria-live="polite"></div>
+
+          <div class="workspace">
+            <div id="study-stage" class="stage" tabindex="-1">
+              <!-- Rendered by js/app.js -->
+            </div>
+
+            <div id="library">
+              <!-- Rendered by js/app.js -->
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <div class="shell site-footer__inner">
+          <p>
+            CodeAlpha Flashcard Quiz App ·
+            <span class="site-footer__repo">CodeAlpha_FlashcardQuizApp</span>
+          </p>
+          <p>Designed &amp; engineered by <strong>Enes Öztürk</strong></p>
+        </div>
+      </footer>
+    </div>
+
+    <div id="modal-root"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

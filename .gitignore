@@ -1,0 +1,18 @@
+# Operating system artefacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDE folders
+.vscode/
+.idea/
+*.swp
+
+# Local dependencies and build output (this project ships without a build step)
+node_modules/
+dist/
+
+# Logs and environment files
+*.log
+.env
+.env.local
