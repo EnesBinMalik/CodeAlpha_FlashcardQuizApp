@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeAlpha Flashcard Quiz App</title>
+    <meta
+      name="description"
+      content="3D etkileşimli bilgi kartı uygulaması. LocalStorage destekli tam CRUD yönetimi, klavye kısayolları ve akıcı 3D kart çevirme fiziği."
+    />
+    <meta property="og:title" content="CodeAlpha Flashcard Quiz App" />
+    <meta
+      property="og:description"
+      content="3D etkileşimli bilgi kartı uygulaması. LocalStorage destekli tam CRUD yönetimi, klavye kısayolları ve akıcı 3D kart çevirme fiziği."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284c7'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <a href="./" class="brand" aria-label="Flashcard Quiz App Ana Sayfa">
+          <svg
+            class="brand-icon"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="14" height="14" rx="2.5"></rect>
+            <path d="M7 5V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"></path>
+          </svg>
+          <span>Flashcard Quiz</span>
+        </a>
+
+        <nav class="top-nav" aria-label="Uygulama Kontrolleri">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="btn-icon"
+            aria-label="Tema değiştir"
+            title="Açık / Koyu Tema"
+          >
+            <svg
+              id="theme-icon-sun"
+              class="icon-svg hidden"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg
+              id="theme-icon-moon"
+              class="icon-svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="open-create-btn" class="btn-primary">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            <span>Yeni Kart Ekle</span>
+          </button>
+        </nav>
+      </header>
+
+      <main class="workspace">
+        <section class="quiz-stage" aria-label="Aktif Bilgi Kartı Alanı">
+          <div class="progress-section">
+            <div class="progress-meta">
+              <span id="card-counter" class="card-counter">Kart 0 / 0</span>
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <span id="card-side-status" class="side-status">Ön Yüz (Soru)</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="progress-track"
+            >
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="card-viewport" class="card-viewport">
+            <div
+              id="flashcard"
+              class="flashcard"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label="Bilgi kartını çevirmek için tıklayın veya Space tuşuna basın"
+            >
+              <div class="card-face card-front">
+                <div class="face-header">
+                  <span class="face-label">Soru</span>
+                  <span class="face-hint">Çevirmek için tıkla</span>
+                </div>
+                <div class="face-body">
+                  <p id="question-text" class="card-text card-question"></p>
+                </div>
+                <div class="face-footer">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>Cevabı görmek için karta dokun</span>
+                </div>
+              </div>
+
+              <div class="card-face card-back">
+                <div class="face-header">
+                  <span class="face-label face-label-answer">Cevap</span>
+                  <span class="face-hint">Soruya dönmek için tıkla</span>
+                </div>
+                <div class="face-body">
+                  <p id="answer-text" class="card-text card-answer"></p>
+                </div>
+                <div class="face-footer">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <path d="M16 16h5v5"></path>
+                  </svg>
+                  <span>Soruyu görmek için karta dokun</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon-wrap" aria-hidden="true">
+              <svg
+                width="36"
+                height="36"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                <path d="M8 10h8"></path>
+                <path d="M8 14h5"></path>
+              </svg>
+            </div>
+            <h2 class="empty-title">Henüz kart yok, yeni kart ekleyin</h2>
+            <p class="empty-desc">
+              Kendi çalışma destenizi oluşturmak için ilk soru ve cevabınızı ekleyin veya varsayılan kartları geri yükleyin.
+            </p>
+            <div class="empty-actions">
+              <button type="button" id="empty-create-btn" class="btn-primary">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14"></path>
+                  <path d="M5 12h14"></path>
+                </svg>
+                <span>Yeni Kart Ekle</span>
+              </button>
+              <button type="button" id="restore-defaults-btn" class="btn-secondary">
+                <span>Örnek Kartları Yükle</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-controls" class="quiz-controls">
+            <div class="nav-controls">
+              <button type="button" id="prev-btn" class="btn-secondary" aria-label="Önceki kart">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                <span>Previous</span>
+              </button>
+
+              <button type="button" id="flip-btn" class="btn-primary btn-flip">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+                <span id="flip-btn-label">Show Answer</span>
+              </button>
+
+              <button type="button" id="next-btn" class="btn-secondary" aria-label="Sonraki kart">
+                <span>Next</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="crud-controls">
+              <button type="button" id="edit-card-btn" class="btn-ghost">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9"></path>
+                  <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path>
+                </svg>
+                <span>Kartı Düzenle</span>
+              </button>
+
+              <button type="button" id="delete-card-btn" class="btn-ghost btn-danger">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18"></path>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                </svg>
+                <span>Kartı Sil</span>
+              </button>
+            </div>
+
+            <p class="shortcuts-hint">
+              <span>Klavye:</span>
+              <kbd>Space</kbd> Kartı Çevir
+              <span class="meta-separator" aria-hidden="true">·</span>
+              <kbd>←</kbd> <kbd>→</kbd> Kart Değiştir
+            </p>
+          </div>
+        </section>
+
+        <aside class="deck-sidebar" aria-label="Kart Destesi Listesi">
+          <div class="sidebar-header">
+            <h2 class="sidebar-title">Deste Listesi</h2>
+            <span id="deck-count" class="deck-count">0 kart</span>
+          </div>
+          <ul id="deck-list" class="deck-list"></ul>
+        </aside>
+      </main>
+
+      <footer class="app-footer">
+        <p>Developed by Enes Öztürk | CodeAlpha Task 1</p>
+      </footer>
+    </div>
+
+    <!-- Kart Ekleme & Düzenleme Modalı -->
+    <div id="card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2 id="modal-title" class="modal-title">Yeni Kart Ekle</h2>
+          <button type="button" id="modal-close-btn" class="btn-icon" aria-label="Kapat">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <form id="card-form" class="modal-form" novalidate>
+          <div class="form-group">
+            <label for="input-question" class="form-label">Soru (Ön Yüz)</label>
+            <textarea
+              id="input-question"
+              class="form-textarea"
+              rows="3"
+              placeholder="Örn: HTTP 404 ve 500 hata kodları arasındaki fark nedir?"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="input-answer" class="form-label">Cevap (Arka Yüz)</label>
+            <textarea
+              id="input-answer"
+              class="form-textarea"
+              rows="4"
+              placeholder="Net ve açıklayıcı cevabı yazın..."
+              required
+            ></textarea>
+          </div>
+
+          <p id="form-error" class="form-error hidden" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel-btn" class="btn-secondary">İptal</button>
+            <button type="submit" id="modal-save-btn" class="btn-primary">Kartı Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Silme Onay Modalı -->
+    <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <h2 id="delete-modal-title" class="modal-title">Kartı Sil</h2>
+          <button type="button" id="delete-close-btn" class="btn-icon" aria-label="Kapat">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="delete-warning">Bu bilgi kartını kalıcı olarak silmek istediğinize emin misiniz?</p>
+          <p id="delete-preview" class="delete-preview"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="delete-cancel-btn" class="btn-secondary">Vazgeç</button>
+          <button type="button" id="delete-confirm-btn" class="btn-danger-solid">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+            <span>Silmeyi Onayla</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

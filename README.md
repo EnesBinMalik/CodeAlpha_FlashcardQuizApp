@@ -12,11 +12,13 @@
 [![Erişilebilirlik](https://img.shields.io/badge/erişilebilirlik-WCAG%20AA%20hedefi-7c3aed?style=flat-square)](https://www.w3.org/WAI/WCAG21/quickref/)
 [![Lisans](https://img.shields.io/badge/lisans-MIT-111827?style=flat-square)](LICENSE)
 [![Durum](https://img.shields.io/badge/durum-tamamlandı-16a34a?style=flat-square)](https://github.com/EnesBinMalik/CodeAlpha_FlashcardQuizApp)
+[![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-2.0.0-0f766e?style=flat-square)](#sürümler)
 
 ---
 
 ## İçindekiler
 
+- [Sürümler](#sürümler)
 - [Genel Bakış](#genel-bakış)
 - [Ekran Görüntüleri](#ekran-görüntüleri)
 - [Öne Çıkan Özellikler](#öne-çıkan-özellikler)
@@ -28,8 +30,50 @@
 - [Erişilebilirlik](#erişilebilirlik)
 - [Performans ve Teknik Kararlar](#performans-ve-teknik-kararlar)
 - [Doğrulama](#doğrulama)
+- [Sürüm Geçmişi](#sürüm-geçmişi)
 - [Yol Haritası](#yol-haritası)
 - [Lisans](#lisans)
+
+---
+
+## Sürümler
+
+Bu depo, aynı ürünün iki sürümünü birlikte barındırır. Depo kökü her zaman **güncel** sürümdür; ilk prototip kendi klasöründe dondurulmuş olarak saklanır. Böylece ilk fikirden üretim kalitesindeki sürüme giden mimari ve tasarım kararları tek bir bağlantıyla karşılaştırılabilir.
+
+| | **v2.0 — Modüler sürüm** | **v1.0 — İlk prototip** |
+| --- | --- | --- |
+| Konum | Depo kökü (`/`) | [`versions/v1-prototype/`](versions/v1-prototype/) |
+| Durum | Aktif geliştirme | Arşiv — salt okunur |
+| Canlı demo | [enesbinmalik.github.io/CodeAlpha_FlashcardQuizApp](https://enesbinmalik.github.io/CodeAlpha_FlashcardQuizApp/) | [Prototipi aç](https://enesbinmalik.github.io/CodeAlpha_FlashcardQuizApp/versions/v1-prototype/) |
+| Teknoloji | HTML + CSS + 3 ES modülü | Tek sayfa HTML + CSS + vanilla JS |
+| Arayüz dili | İngilizce | Türkçe |
+| Kart modeli | 8 alan (kategori, zorluk, hatırlama, zaman damgaları) | 3 alan (soru, cevap, kimlik) |
+| Başlangıç destesi | 12 kart | 5 kart |
+| Kod hacmi | ≈ 3.800 satır | ≈ 1.860 satır |
+| Dokümantasyon | Bu README | [Sürüm notları](versions/v1-prototype/README.md) |
+
+### v1.0 → v2.0: ne değişti?
+
+| Konu | v1.0 (arşiv) | v2.0 (aktif) |
+| --- | --- | --- |
+| Çalışma biçimi | Tek mod, serbest gezinme | **Study All** ve **Quiz Mode**; isteğe bağlı "yalnızca öğrenilmemişler" filtresi |
+| Hatırlama takibi | Yok | `unreviewed` · `review` · `mastered`; destede toplam–mastered–review metrikleri |
+| Kart yönetimi | Soru + cevap | Soru, cevap, kategori, difficulty; düzenlemede otomatik zaman damgası |
+| Arama ve filtre | Yok | Anlık metin arama; kategori ve difficulty filtreleri |
+| Kart sırası | Deste sırası | Fisher–Yates karıştırma, sıra kalıcı; Restart |
+| Taşınabilirlik | Yok | JSON dışa/içe aktarma; içe aktarmada şema doğrulama ve normalizasyon |
+| Depolama | `codealpha_flashcards_v1` altında düz dizi | `codealpha_flashcards_store_v1` altında sürümlü zarf (`version`, `updatedAt`, `cards`) |
+| Mimari | Tek `script.js` | `js/data.js` · `js/storage.js` · `js/app.js` katmanları, `data-action` delegasyonu |
+| Erişilebilirlik | Temel ARIA ve odak halkası | Atlama bağlantısı, `aria-live` bildirimler, diyalog odak yönetimi, `prefers-reduced-motion` |
+| Boş durumlar | Deste boşsa tek mesaj | Filtre sonucu boş / deste boş için ayrı eylemler |
+
+### v1.0 prototipi
+
+![v1.0 prototipi: açık tema, 5 kartlık deste ve tek sayfalık düzen](docs/ekran-3-v1-prototip.png)
+
+Prototip, tek bir HTML belgesindeki statik iskelet ile `script.js` içindeki durum yönetiminden oluşur. Kart sahnesi ve 3D çevirme fikri buradan gelir; v2.0 bu fikri koruyup veri modelini, kalıcılığı ve erişilebilirliği yeniden kurmuştur.
+
+> **Arşiv notu:** v1.0, AI Studio'nun React + Vite şablonu üzerinde üretildi ancak çalışan uygulama hiçbir zaman React bileşeni olarak yazılmadı (`App.tsx` boş bir kabuktu). Arşivde yalnızca gerçekten çalışan üç dosya tutulur; kullanılmayan iskelet dosyaları `npm run dev` ile boş sayfa açacağı için dahil edilmemiştir. Ayrıntı: [versions/v1-prototype/README.md](versions/v1-prototype/README.md).
 
 ---
 
@@ -49,6 +93,8 @@ Uygulama; derleme adımı, paket yöneticisi, çatı (framework) veya sunucu tar
 ---
 
 ## Ekran Görüntüleri
+
+Aşağıdaki iki görüntü güncel **v2.0** sürümüne aittir. Arşivdeki v1.0 prototipinin görüntüsü [Sürümler](#sürümler) bölümünde yer alır.
 
 ### 1. Çalışma modu — kart ön yüzü ve deste dizini
 
@@ -151,9 +197,12 @@ CodeAlpha_FlashcardQuizApp/
 │   ├── data.js                 # Başlangıç destesi, sabitler, JSON doğrulayıcıları
 │   ├── storage.js              # Versiyonlu localStorage, dışa aktarma, tema tercihi
 │   └── app.js                  # Durum yönetimi, çizim, olaylar, kısayollar, diyaloglar
+├── versions/
+│   └── v1-prototype/           # Arşiv: v1.0 tek sayfa prototipi (index.html, script.js, style.css, README.md)
 ├── docs/
 │   ├── ekran-1-calisma-modu.png
-│   └── ekran-2-kviz-modu.png
+│   ├── ekran-2-kviz-modu.png
+│   └── ekran-3-v1-prototip.png
 ├── LICENSE
 └── README.md
 ```
@@ -240,6 +289,8 @@ npx serve . -l 4173
 
 Ardından `http://localhost:4173` adresini ziyaret edin. VS Code kullanıyorsanız **Live Server** eklentisiyle de açabilirsiniz. GitHub Pages üzerindeki sürüm için kurulum gerekmez: [canlı demo](https://enesbinmalik.github.io/CodeAlpha_FlashcardQuizApp/).
 
+Arşivdeki **v1.0** prototipini yerelde görmek için aynı sunucuda `http://localhost:4173/versions/v1-prototype/` adresini açın. Canlı sürümü: [v1.0 prototipi](https://enesbinmalik.github.io/CodeAlpha_FlashcardQuizApp/versions/v1-prototype/).
+
 **İlk açılışta** 12 kartlık başlangıç destesi yüklenir. **Reset Deck to Defaults** ile istediğiniz zaman bu duruma dönebilirsiniz.
 
 ---
@@ -296,6 +347,33 @@ Sürüm, headless Chromium (CDP) üzerinde uçtan uca test edilmiştir:
 - **Konsol:** hata veya uyarı yok.
 - **Yeniden yükleme sonrası** deste, hatırlama durumları ve tema tercihi korunuyor.
 - **Ekran görüntüleri** 1600×1000 CSS pikselde, 1.25 cihaz piksel oranıyla (2000×1250) alınmıştır.
+- **v1.0 arşivi** de aynı harness ile açıldı: 5 kartlık deste yükleniyor; çevirme, `Space`, `→`, tema değişimi ve kart ekleme diyaloğu çalışıyor; konsol temiz.
+
+---
+
+## Sürüm Geçmişi
+
+| Sürüm | Tarih | Kapsam | Durum |
+| --- | --- | --- | --- |
+| **2.0.0** | 15 Aralık 2026 | Bağımlılıksız modüler yeniden yazım: sınav modu, hatırlama takibi, JSON taşınabilirliği, sürümlü depolama, erişilebilirlik | Aktif |
+| **1.0.0** | Aralık 2026 | İlk çalışan prototip: 3D çevirme, 5 kartlık deste, CRUD, tema, klavye kısayolları | Arşiv |
+
+**2.0.0 — 15 Aralık 2026**
+
+- Uygulama, React/Vite iskeletinden bağımsız sıfır bağımlılıklı ES modüllerine taşındı.
+- Kart şeması genişletildi: kategori, difficulty, hatırlama durumu ve zaman damgaları.
+- Sınav modu, "yalnızca öğrenilmemişler" filtresi, arama, karıştırma ve yeniden başlatma eklendi.
+- `localStorage` düz dizi yerine sürümlü zarf ile yazılıyor; JSON içe/dışa aktarma şema doğrulaması yapıyor.
+- Erişilebilirlik katmanı güçlendirildi: atlama bağlantısı, canlı bildirimler, diyalog odak yönetimi, azaltılmış hareket desteği.
+- Düzen 320 px'ten 1600 px'e kadar akışkan hâle getirildi; karanlık tema ilk boyamadan önce uygulanıyor.
+- **Bilinçli sınır:** v1.0 farklı bir depolama anahtarı kullandığı için tarayıcıda kalan prototip kartları v2.0'a devralınmaz; v1.0 arşivi kendi verisiyle çalışmaya devam eder.
+
+**1.0.0 — Aralık 2026**
+
+- İlk prototip: tek sayfalık Türkçe arayüz, 3D kart çevirme, 5 kartlık deste, CRUD, tema ve klavye kısayolları.
+- Arşiv olarak [`versions/v1-prototype/`](versions/v1-prototype/) altında korunuyor.
+
+Sürüm numaralandırması [Semantic Versioning](https://semver.org/lang/tr/) hattını izler; veri şeması ve depolama biçimi değiştiği için ana sürüm 2'ye yükseltilmiştir.
 
 ---
 
