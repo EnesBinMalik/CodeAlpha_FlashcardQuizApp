@@ -343,10 +343,10 @@ Arşivdeki **v1.0** prototipini yerelde görmek için aynı sunucuda `http://loc
 
 Sürüm, headless Chromium (CDP) üzerinde uçtan uca test edilmiştir:
 
-- **60+ etkileşim kontrolü:** ilk çizim, çevirme, hatırlama işaretleme, klavye kısayolları, sınav filtresi, arama, kategori/difficulty filtreleri, CRUD, içe/dışa aktarma, sıfırlama ve tema kalıcılığı.
+- **66 etkileşim kontrolü:** ilk çizim, çevirme, hatırlama işaretleme, klavye kısayolları, sınav filtresi, arama, kategori/difficulty filtreleri, CRUD, içe/dışa aktarma, sıfırlama ve tema kalıcılığı.
 - **Konsol:** hata veya uyarı yok.
 - **Yeniden yükleme sonrası** deste, hatırlama durumları ve tema tercihi korunuyor.
-- **Ekran görüntüleri** 1600×1000 CSS pikselde, 1.25 cihaz piksel oranıyla (2000×1250) alınmıştır.
+- **Ekran görüntüleri** 1600×1000 CSS pikselde, 1.25 cihaz piksel oranıyla (2000×1250) alınmıştır; arşiv görüntüsü 2000×1085 olarak kırpılmıştır.
 - **v1.0 arşivi** de aynı harness ile açıldı: 5 kartlık deste yükleniyor; çevirme, `Space`, `→`, tema değişimi ve kart ekleme diyaloğu çalışıyor; konsol temiz.
 
 ---
